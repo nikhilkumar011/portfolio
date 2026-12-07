@@ -23,7 +23,12 @@ const instrument = Instrument_Serif({
   display: "swap",
 });
 
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Nikhil Kumar Tiwari — Portfolio",
   description:
     "Nikhil Kumar Tiwari — backend-focused engineer building with Java & Spring Boot, full-stack products with React, Next.js & Node.js, and applied AI with LLMs and RAG.",

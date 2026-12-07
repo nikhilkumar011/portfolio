@@ -4,6 +4,7 @@ import { useRef } from "react";
 import {
   motion,
   useAnimationFrame,
+  useInView,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -24,9 +25,11 @@ function Row({ items, baseVelocity }: { items: string[]; baseVelocity: number })
   const skew = useTransform(smooth, [-3000, 0, 3000], [6, 0, -6]);
   const x = useTransform(() => `${wrap(-50, 0, baseX.get())}%`);
   const dir = useRef(1);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const visible = useInView(rowRef, { margin: "100px 0px" });
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !visible) return;
     let move = dir.current * baseVelocity * (delta / 1000);
     const f = factor.get();
     if (f < 0) dir.current = -1;
@@ -37,12 +40,12 @@ function Row({ items, baseVelocity }: { items: string[]; baseVelocity: number })
 
   const content = [...items, ...items];
   return (
-    <div className="flex overflow-hidden whitespace-nowrap">
+    <div ref={rowRef} className="flex overflow-hidden whitespace-nowrap">
       <motion.div className="flex shrink-0 gap-10 pr-10" style={{ x, skewX: skew }}>
         {content.concat(content).map((t, i) => (
           <span key={i} className="flex items-center gap-10 text-[clamp(2rem,6vw,4.5rem)] font-semibold tracking-tight">
             <span className={i % 3 === 0 ? "font-serif font-normal italic text-spring-bright" : "text-fg/90"}>{t}</span>
-            <span className="text-[0.4em] text-dim">✦</span>
+            <span aria-hidden className="size-2 rotate-45 rounded-[2px] bg-line-strong" />
           </span>
         ))}
       </motion.div>

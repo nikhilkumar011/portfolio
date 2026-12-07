@@ -33,21 +33,23 @@ export default function Contact() {
     <section id="contact" ref={ref} className="relative px-3 pt-10 pb-3 sm:px-4">
       <motion.div
         style={{ scale, y, borderRadius: radius }}
-        className="relative mx-auto max-w-[96rem] overflow-hidden border border-line bg-surface"
+        className="group/contact relative mx-auto max-w-[96rem] overflow-hidden border border-line bg-surface"
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--cx", `${e.clientX - r.left}px`);
+          e.currentTarget.style.setProperty("--cy", `${e.clientY - r.top}px`);
+        }}
       >
         <div aria-hidden className="grid-bg absolute inset-0" />
+        <div aria-hidden className="grid-lit pointer-events-none absolute inset-0 hidden opacity-0 transition-opacity duration-500 group-hover/contact:opacity-100 [@media(pointer:fine)]:block" />
         <div aria-hidden className="absolute -top-40 left-1/2 size-[44rem] -translate-x-1/2 rounded-full bg-spring/20 blur-[140px]" />
 
         <div className="relative px-6 pt-24 pb-10 sm:px-12 sm:pt-32 lg:px-20">
-          <p className="font-mono text-xs tracking-[0.2em] text-muted uppercase">
-            <span className="text-spring">// 06</span> &nbsp;Contact
-          </p>
-
-          <h2 className="mt-6 text-[clamp(3rem,10vw,9.5rem)] leading-[0.92] font-semibold tracking-[-0.05em]" aria-label="Let's build something.">
+          <h2 className="text-[clamp(3rem,10vw,9.5rem)] leading-[0.92] font-semibold tracking-[-0.05em]" aria-label="Let's build something.">
             {headline.map((w, i) => (
               <span key={i} className="mr-[0.2em] inline-block overflow-hidden pb-[0.1em] align-bottom" aria-hidden>
                 <motion.span
-                  className={`inline-block ${i === 2 ? "font-serif font-normal italic text-gradient" : ""}`}
+                  className={`inline-block ${i === 2 ? "font-serif font-normal italic text-spring-bright" : ""}`}
                   initial={{ y: "110%" }}
                   whileInView={{ y: "0%" }}
                   viewport={{ once: true, margin: "-10% 0px" }}

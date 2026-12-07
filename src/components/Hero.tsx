@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionValue,
   useScroll,
   useSpring,
@@ -34,13 +35,15 @@ const CODE: Tok[][] = [
 
 function RoleRotator({ run }: { run: boolean }) {
   const [i, setI] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
+  const visible = useInView(ref);
   useEffect(() => {
-    if (!run) return;
+    if (!run || !visible) return;
     const id = window.setInterval(() => setI((v) => (v + 1) % roles.length), 2400);
     return () => clearInterval(id);
-  }, [run]);
+  }, [run, visible]);
   return (
-    <span className="relative inline-flex h-[1.25em] overflow-hidden align-bottom">
+    <span ref={ref} className="relative inline-flex h-[1.25em] overflow-hidden align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={roles[i]}
@@ -66,7 +69,6 @@ export default function Hero() {
   const blur = useTransform(scrollYProgress, [0, 1], ["blur(0px)", "blur(8px)"]);
   const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
   const codeY = useTransform(scrollYProgress, [0, 1], ["0%", "35%"]);
-  const gridY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -89,7 +91,6 @@ export default function Hero() {
         my.set((e.clientY / window.innerHeight) * 2 - 1);
       }}
     >
-      <motion.div aria-hidden className="grid-bg absolute inset-0" style={{ y: gridY }} />
       <motion.div
         aria-hidden
         className="absolute top-[12%] left-[8%] size-[38rem] rounded-full bg-spring/20 blur-[120px]"
@@ -97,7 +98,7 @@ export default function Hero() {
       />
       <motion.div
         aria-hidden
-        className="absolute right-[5%] bottom-[5%] size-[30rem] rounded-full bg-java/15 blur-[120px]"
+        className="absolute right-[5%] bottom-[5%] size-[30rem] rounded-full bg-spring-bright/[0.07] blur-[120px]"
         style={{ x: orb2X }}
       />
 
@@ -106,28 +107,6 @@ export default function Hero() {
         className="relative mx-auto grid min-h-[100svh] max-w-7xl items-center gap-12 px-5 pt-28 pb-16 sm:px-8 lg:grid-cols-[1.25fr_1fr] lg:gap-8"
       >
         <div>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={ready ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-spring/30 bg-spring/10 px-3 py-1.5 font-mono text-[11px] tracking-[0.18em] text-spring-bright"
-          >
-            <span className="relative flex size-1.5">
-              <span className="absolute inset-0 rounded-full bg-spring-bright animate-pulse-ring" />
-              <span className="relative size-1.5 rounded-full bg-spring-bright" />
-            </span>
-            AVAILABLE FOR OPPORTUNITIES
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={ready ? { opacity: 1 } : {}}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-3 font-mono text-sm text-muted"
-          >
-            <span className="text-spring">nikhil@dev</span>:~$ whoami
-          </motion.p>
-
           <h1 className="text-[clamp(2.6rem,7.4vw,6.4rem)] leading-[0.95] font-semibold tracking-[-0.04em]" aria-label={profile.name}>
             {profile.name.split(" ").map((word, wi, arr) => {
               const offset = arr.slice(0, wi).join(" ").length + (wi ? 1 : 0);
@@ -157,7 +136,7 @@ export default function Hero() {
             className="mt-5 text-[clamp(1.4rem,3vw,2.3rem)] leading-tight font-light tracking-tight text-fg/90"
           >
             builds{" "}
-            <em className="font-serif text-[1.15em] text-gradient italic">reliable backends</em> &amp;{" "}
+            <em className="font-serif text-[1.15em] text-spring-bright italic">reliable backends</em> &amp;{" "}
             AI-powered products.
           </motion.p>
 
@@ -167,26 +146,16 @@ export default function Hero() {
             transition={{ duration: 0.9, ease: EASE, delay: 0.9 }}
             className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
           >
-            Computer Science engineering student going deep on <span className="text-fg">Java &amp; Spring Boot</span> for
-            the backend, shipping full-stack products with <span className="text-fg">React, Next.js &amp; Node.js</span>,
-            and building applied AI — <span className="text-fg">LLMs, RAG pipelines and agents</span>.
+            Computer Science engineering student. I build backends with <span className="text-fg">Java &amp; Spring Boot</span>, ship
+            full-stack products with <span className="text-fg">React, Next.js &amp; Node.js</span>, and wire in applied AI —{" "}
+            <span className="text-fg">LLMs, RAG pipelines and agents</span>.
           </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={ready ? { opacity: 1 } : {}}
-            transition={{ duration: 0.6, delay: 1.05 }}
-            className="mt-5 font-mono text-sm text-muted"
-          >
-            <span className="text-dim">currently → </span>
-            <RoleRotator run={ready} />
-          </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={ready ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.9, ease: EASE, delay: 1.15 }}
-            className="mt-10 flex flex-wrap items-center gap-3"
+            className="mt-9 flex flex-wrap items-center gap-3"
           >
             <Magnetic>
               <a
@@ -215,6 +184,25 @@ export default function Hero() {
                 <Icon name="arrow-up-right" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </Magnetic>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={ready ? { opacity: 1 } : {}}
+            transition={{ duration: 0.6, delay: 1.35 }}
+            className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-6 text-sm text-muted"
+          >
+            <span className="inline-flex items-center gap-2 text-fg/90">
+              <span className="relative flex size-1.5" aria-hidden>
+                <span className="absolute inset-0 rounded-full bg-spring-bright animate-pulse-ring" />
+                <span className="relative size-1.5 rounded-full bg-spring-bright" />
+              </span>
+              Available for opportunities
+            </span>
+            <span className="hidden h-3 w-px bg-line-strong sm:block" aria-hidden />
+            <span className="inline-flex items-baseline gap-2">
+              Currently building <RoleRotator run={ready} />
+            </span>
           </motion.div>
         </div>
 
@@ -281,28 +269,6 @@ export default function Hero() {
         </div>
       </motion.div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={ready ? { opacity: 1 } : {}}
-        transition={{ delay: 1.8 }}
-        className="absolute bottom-6 left-8 hidden lg:block"
-      >
-      <motion.button
-        onClick={() => scrollTo("#about")}
-        style={{ opacity }}
-        className="flex flex-col items-center gap-2 font-mono text-[11px] tracking-[0.3em] text-dim"
-        aria-label="Scroll to about"
-      >
-        SCROLL
-        <span className="relative h-10 w-px overflow-hidden bg-line">
-          <motion.span
-            className="absolute inset-x-0 top-0 h-1/2 bg-spring"
-            animate={{ y: ["-100%", "200%"] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          />
-        </span>
-      </motion.button>
-      </motion.div>
     </section>
   );
 }

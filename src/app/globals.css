@@ -69,6 +69,31 @@ body {
   overflow-x: clip;
 }
 
+html {
+  scrollbar-color: var(--color-line-strong) var(--color-ink);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: #232b36;
+  border: 3px solid var(--color-ink);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-spring);
+}
+
+input,
+textarea {
+  caret-color: var(--color-spring-bright);
+}
+
 ::selection {
   background: var(--color-spring);
   color: var(--color-ink);
@@ -102,11 +127,12 @@ button {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
 }
 
-.text-gradient {
-  background: linear-gradient(100deg, var(--color-spring-bright) 0%, #d9f5c4 35%, var(--color-java) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.grid-lit {
+  background-image:
+    linear-gradient(to right, rgb(143 214 98 / 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(143 214 98 / 0.28) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(260px circle at var(--cx, -999px) var(--cy, -999px), #000, transparent 70%);
 }
 
 .hairline {

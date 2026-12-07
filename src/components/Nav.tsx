@@ -44,7 +44,7 @@ export default function Nav() {
     <>
       <motion.div
         aria-hidden
-        className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-gradient-to-r from-spring via-spring-bright to-java"
+        className="fixed inset-x-0 top-0 z-[70] h-[2px] origin-left bg-gradient-to-r from-spring to-spring-bright"
         style={{ scaleX: progress }}
       />
       <motion.header
@@ -61,7 +61,6 @@ export default function Nav() {
         >
           <button onClick={() => go("top")} className="group flex items-center gap-2 rounded-full px-3 py-1.5" aria-label="Back to top">
             <span className="relative flex size-2">
-              <span className="absolute inset-0 rounded-full bg-spring animate-pulse-ring" />
               <span className="relative size-2 rounded-full bg-spring" />
             </span>
             <span className="font-mono text-sm font-semibold tracking-tight">

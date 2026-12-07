@@ -8,16 +8,36 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useVelocity,
+  type MotionValue,
 } from "motion/react";
 import { projects, type Project } from "@/lib/data";
-import { FadeUp, Icon, RevealWords, SectionLabel } from "./ui";
+import Image from "next/image";
+import { FadeUp, Icon, RevealWords } from "./ui";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function Visual({ p, i, grow }: { p: Project; i: number; grow?: boolean }) {
-  const repo = p.github.replace("https://github.com/", "");
   const c1 = `hsl(${p.hue} 70% 60%)`;
   const c2 = `hsl(${(p.hue + 40) % 360} 80% 55%)`;
+  const mark = p.title.replace(/^The /, "").split(/[\s–]/)[0];
+  if (p.image) {
+    return (
+      <div className={`relative overflow-hidden rounded-2xl border border-line bg-surface ${grow ? "min-h-44 flex-1" : "h-44 sm:h-52"}`}>
+        <Image
+          src={p.image}
+          alt={`Screenshot of ${p.title}`}
+          fill
+          sizes="(max-width: 1024px) 90vw, 30rem"
+          className={`object-cover ${p.imageFocus === "center" ? "object-top" : "object-left-top"} transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]`}
+        />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent" />
+        <span className="absolute top-4 left-4 rounded-full border border-white/15 bg-ink/70 px-2.5 py-1 text-xs text-white/90 backdrop-blur-sm">
+          {p.kind}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className={`relative overflow-hidden rounded-2xl border border-line ${grow ? "min-h-44 flex-1" : "h-44 sm:h-52"}`} aria-hidden>
       <div
@@ -46,13 +66,12 @@ function Visual({ p, i, grow }: { p: Project; i: number; grow?: boolean }) {
           />
         ))}
       </svg>
-      <span className="absolute -bottom-6 -left-2 font-mono text-[7.5rem] leading-none font-bold tracking-tighter text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.28)]">
-        {String(i + 1).padStart(2, "0")}
+      <span className="absolute -bottom-[0.2em] left-3 max-w-[calc(100%-1.5rem)] truncate font-serif text-[5.5rem] leading-none text-white/[0.13] italic transition-colors duration-500 group-hover:text-white/25">
+        {mark}
       </span>
-      <span className="absolute top-4 left-4 rounded-full border border-white/15 bg-black/30 px-2.5 py-1 font-mono text-[10px] tracking-[0.15em] text-white/85 uppercase backdrop-blur">
+      <span className="absolute top-4 left-4 rounded-full border border-white/15 bg-ink/60 px-2.5 py-1 text-xs text-white/85">
         {p.kind}
       </span>
-      <span className="absolute right-4 bottom-4 max-w-[70%] truncate font-mono text-[10px] text-white/60">{repo}</span>
     </div>
   );
 }
@@ -60,7 +79,7 @@ function Visual({ p, i, grow }: { p: Project; i: number; grow?: boolean }) {
 function Card({ p, i, wide }: { p: Project; i: number; wide?: boolean }) {
   return (
     <article
-      className={`group relative flex flex-col rounded-[28px] border border-line bg-card p-4 transition-[border-color,transform] duration-500 hover:-translate-y-1.5 hover:border-line-strong sm:p-5 ${
+      className={`group relative flex flex-col rounded-[28px] border border-line bg-card p-4 transition-colors duration-500 hover:border-line-strong sm:p-5 ${
         wide ? "h-full w-[min(84vw,30rem)] shrink-0" : ""
       }`}
     >
@@ -75,19 +94,7 @@ function Card({ p, i, wide }: { p: Project; i: number; wide?: boolean }) {
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-wrap gap-2 pt-6">
-          {p.live && (
-            <a
-              href={p.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-spring px-4 text-sm font-medium text-ink transition-[filter] duration-200 hover:brightness-110"
-              aria-label={`${p.title} live site`}
-            >
-              Live
-              <Icon name="arrow-up-right" className="size-4" />
-            </a>
-          )}
+        <div className="mt-auto pt-6">
           <a
             href={p.github}
             target="_blank"
@@ -104,13 +111,21 @@ function Card({ p, i, wide }: { p: Project; i: number; wide?: boolean }) {
   );
 }
 
+function Leaning({ lean, children }: { lean: MotionValue<number>; children: React.ReactNode }) {
+  return (
+    <motion.div className="flex shrink-0" style={{ rotateY: lean, transformPerspective: 1400 }}>
+      {children}
+    </motion.div>
+  );
+}
+
 function Intro() {
   return (
     <>
-      <SectionLabel index="04">Projects</SectionLabel>
       <RevealWords
         text="Things I've built & shipped."
-        className="mt-6 text-[clamp(2.4rem,5.6vw,5rem)] leading-[0.98] font-semibold tracking-[-0.035em]"
+        accent="shipped."
+        className="text-[clamp(2.4rem,5.6vw,5rem)] leading-[0.98] font-semibold tracking-[-0.035em]"
       />
       <p className="mt-6 max-w-md text-lg text-muted">
         From multi-agent AI platforms and code judges to real-time MERN apps — {projects.length} projects, each with its source on GitHub.
@@ -147,6 +162,8 @@ function HorizontalProjects() {
   const smooth = useSpring(scrollYProgress, { stiffness: 160, damping: 32, mass: 0.35 });
   const x = useTransform(() => -smooth.get() * distance.get());
   const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const velocity = useVelocity(smooth);
+  const lean = useSpring(useTransform(velocity, [-0.6, 0, 0.6], [7, 0, -7], { clamp: true }), { stiffness: 200, damping: 30 });
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     setIndex(Math.min(projects.length, Math.max(1, Math.round(v * (projects.length - 1)) + 1)));
@@ -158,15 +175,15 @@ function HorizontalProjects() {
         <motion.div ref={track} style={{ x }} className="flex h-[78svh] max-h-[46rem] items-stretch gap-6 pl-[max(2rem,calc((100vw-80rem)/2+2rem))]">
           <div className="flex w-[min(80vw,30rem)] shrink-0 flex-col justify-center pr-6">
             <Intro />
-            <p className="mt-10 flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-dim">
-              SCROLL
-              <motion.span animate={{ x: [0, 8, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}>
-                →
-              </motion.span>
+            <p className="mt-10 flex items-center gap-3 text-sm text-dim">
+              Keep scrolling
+              <Icon name="arrow-right" className="size-4" />
             </p>
           </div>
           {projects.map((p, i) => (
-            <Card key={p.github} p={p} i={i} wide />
+            <Leaning key={p.github} lean={lean}>
+              <Card p={p} i={i} wide />
+            </Leaning>
           ))}
           <div aria-hidden className="w-[6vw] shrink-0" />
         </motion.div>

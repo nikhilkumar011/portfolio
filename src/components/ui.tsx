@@ -39,6 +39,12 @@ export function Icon({ name, className = "size-5" }: { name: string; className?:
           <path d="M7 17 17 7M8 7h9v9" />
         </svg>
       );
+    case "arrow-right":
+      return (
+        <svg {...common}>
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      );
     case "arrow-down":
       return (
         <svg {...common}>
@@ -95,29 +101,16 @@ export function Icon({ name, className = "size-5" }: { name: string; className?:
   }
 }
 
-export function SectionLabel({ index, children }: { index: string; children: React.ReactNode }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -16 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-      className="flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-muted uppercase"
-    >
-      <span className="shrink-0 text-spring">// {index}</span>
-      <span className="hidden h-px w-10 shrink-0 bg-line-strong sm:block" />
-      <span>{children}</span>
-    </motion.div>
-  );
-}
-
 export function RevealWords({
   text,
   className = "",
   delay = 0,
   as: Tag = "h2",
+  accent,
 }: {
   text: string;
+  /** A word rendered in the site's serif-italic accent, e.g. the last word of a heading. */
+  accent?: string;
   className?: string;
   delay?: number;
   as?: "h1" | "h2" | "h3" | "p";
@@ -126,9 +119,9 @@ export function RevealWords({
   return (
     <Tag className={className} aria-label={text}>
       {words.map((w, i) => (
-        <span key={i} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom" aria-hidden>
+        <span key={i} className="inline-block overflow-hidden pr-[0.06em] pb-[0.12em] -mb-[0.12em] align-bottom" aria-hidden>
           <motion.span
-            className="inline-block will-change-transform"
+            className={`inline-block will-change-transform ${w === accent ? "font-serif font-normal italic text-spring-bright" : ""}`}
             initial={{ y: "110%", rotate: 4 }}
             whileInView={{ y: "0%", rotate: 0 }}
             viewport={{ once: true, margin: "-8% 0px" }}

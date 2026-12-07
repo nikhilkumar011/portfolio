@@ -4,7 +4,6 @@ import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import About from "@/components/About";
-import Architecture from "@/components/Architecture";
 import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
 import Journey from "@/components/Journey";
@@ -22,7 +21,6 @@ export default function Home() {
         <Hero />
         <Marquee />
         <About />
-        <Architecture />
         <Skills />
         <Projects />
         <Journey />
